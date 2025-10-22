@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHub - Каталог книг</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .book { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .book h3 { margin-top: 0; }
+        .add-form { margin: 20px 0; padding: 20px; background: #f5f5f5; border-radius: 5px; }
+        input, textarea { display: block; margin: 5px 0 15px; padding: 8px; width: 300px; }
+        button { padding: 10px 15px; background: #007acc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #005a9e; }
+    </style>
+</head>
+<body>
+    <h1>📚 BookHub - Мой каталог книг</h1>
+    
+    <div class="add-form">
+        <h2>Добавить новую книгу</h2>
+        <form id="addBookForm">
+            <input type="text" name="title" placeholder="Название книги" required>
+            <input type="text" name="author" placeholder="Автор" required>
+            <input type="number" name="year" placeholder="Год издания">
+            <textarea name="description" placeholder="Описание" rows="3"></textarea>
+            <button type="submit">Добавить книгу</button>
+        </form>
+    </div>
+
+    <h2>Мои книги (всего: {{ books|length }})</h2>
+    
+    <div id="booksList">
+        {% for book in books %}
+        <div class="book">
+            <h3>{{ book.title }} ({{ book.year }})</h3>
+            <p><strong>Автор:</strong> {{ book.author }}</p>
+            <p>{{ book.description }}</p>
+            <small>ID: {{ book.id }}</small>
+        </div>
+
+                {% else %}
+        <p>Книг пока нет. Добавьте первую!</p>
+        {% endfor %}
+    </div>
+
+    <script>
+        // JavaScript для добавления книги через AJAX
+        document.getElementById('addBookForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const bookData = {
+                title: formData.get('title'),
+                author: formData.get('author'),
+                year: parseInt(formData.get('year')) || 0,
+                description: formData.get('description')
+            };
+            
+            try {
+                const response = await fetch('/api/books', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(bookData)
+                });
+                
+                if (response.ok) {
+                    alert('Книга успешно добавлена!');
+                    this.reset(); // Очищаем форму
+                    location.reload(); // Перезагружаем страницу
+                } else {
+                    alert('Ошибка при добавлении книги');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Ошибка сети');
+            }
+        });
+    </script>
+</body>
+</html>
